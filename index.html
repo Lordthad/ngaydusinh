@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tính Ngày Dự Sinh - BS Duy Thảo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    :root {
+        --primary-color: #0077b6;
+        --secondary-color: #005f87;
+        --background-color: #f0f8ff;
+        --text-color: #333;
+        --box-background: #ffffffcc;
+        --box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        --error-background: #ffdada;
+        --error-color: #c00;
+        --highlight-bg: #e3eefc;
+        --highlight-color: #17365d;
+        --lunar-bg: #f9efd3;
+        --lunar-color: #a67c00;
+        --recommend-bg: #e8f5e9;
+        --recommend-color: #247146;
+        --milestone-bg: #f0eaff;
+        --milestone-color: #4e3b74;
+    }
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        position: relative;
+        overflow-x: hidden;
+    }
+    body::before {
+        content: "";
+        background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAA...') no-repeat center center;
+        background-size: contain;
+        opacity: 0.08;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+    }
+    h1 {
+        text-align: center;
+        color: var(--primary-color);
+        margin-top: 20px;
+    }
+    .container {
+        max-width: 700px;
+        margin: auto;
+        background: var(--box-background);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: var(--box-shadow);
+    }
+    label {
+        font-weight: bold;
+    }
+    input, select, button {
+        padding: 8px;
+        margin-top: 5px;
+        margin-bottom: 15px;
+        width: 100%;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    button {
+        background-color: var(--primary-color);
+        color: white;
+        cursor: pointer;
+        border: none;
+        transition: background 0.2s;
+    }
+    button:hover, button:focus {
+        background-color: var(--secondary-color);
+    }
+    .result, .msg {
+        background: #e6f7ff;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        word-break: break-word;
+    }
+    .msg {
+        background: var(--error-background);
+        color: var(--error-color);
+        border: 1px dashed #e14;
+        display: none;
+    }
+    .copy-btn {
+        margin-top: 10px;
+        width: auto;
+        float: right;
+        background: #aaa;
+    }
+    .copy-btn.copied {
+        background: #41d67c;
+    }
+    .date-highlight {
+        padding: 3px 8px;
+        border-radius: 7px;
+        color: var(--highlight-color);
+        background: var(--highlight-bg);
+        font-weight: bold;
+        margin-left: 3px;
+        margin-right: 3px;
+        display: inline-block;
+        border: 1px solid #b9d6ee;
+        box-shadow: 0 1px 2px #b6cbe6a8;
+        font-size: 95%;
+    }
+    .date-lunar {
+        background: var(--lunar-bg);
+        color: var(--lunar-color);
+        font-weight: bold;
+        border-radius: 7px;
+        padding: 3px 8px;
+        margin-left: 3px;
+        margin-right: 3px;
+        display: inline-block;
+        border: 1px solid #e5d1a3;
+        font-size: 95%;
+    }
+    .date-recommend {
+        background: var(--recommend-bg);
+        color: var(--recommend-color);
+        font-weight: bold;
+        border-radius: 7px;
+        padding: 3px 8px;
+        margin-left: 3px;
+        margin-right: 3px;
+        display: inline-block;
+        border: 1px solid #c8e6c9;
+        font-size: 95%;
+    }
+    .date-milestone {
+        background: var(--milestone-bg);
+        color: var(--milestone-color);
+        font-weight: bold;
+        border-radius: 7px;
+        padding: 3px 8px;
+        margin-left: 3px;
+        margin-right: 3px;
+        display: inline-block;
+        border: 1px solid #d1c4e9;
+        font-size: 95%;
+    }
+    h2 {
+        color: var(--primary-color);
+        margin-top: 20px;
+    }
+    ul {
+        line-height: 1.6;
+    }
+    .fade-in {
+        opacity: 0;
+        animation: fadeIn 3s forwards;
+        animation-delay: 0.5s;
+    }
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+    @media (max-width: 600px) {
+        .container { padding: 8px; }
+        input, select, button { font-size: 16px; }
+    }
+    .warning {
+        background: #fff3cd;
+        color: #856404;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border: 1px dashed #ffeeba;
+    }
+    .progress-container {
+        width: 100%;
+        background-color: #e0e0e0;
+        border-radius: 15px;
+        margin-top: 10px;
+        overflow: hidden;
+        border: 1px solid #ccc;
+    }
+    .progress-bar {
+        height: 25px;
+        background-color: #4CAF50;
+        text-align: center;
+        line-height: 25px;
+        color: white;
+        transition: width 0.4s ease;
+    }
+    .tooltip-icon {
+        cursor: help;
+        color: var(--primary-color);
+        margin-left: 5px;
+    }
+    .tooltip-text {
+        visibility: hidden;
+        width: 250px;
+        background-color: #555;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px 0;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -125px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .tooltip-text::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #555 transparent transparent transparent;
+    }
+    .tooltip-wrapper:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+    .tooltip-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+</style>
+</head>
+<body>
+
+<h1>TÍNH NGÀY DỰ SINH</h1>
+<div class="container">
+    <div id="msg" class="msg" aria-live="polite"></div>
+    <label for="method">Chọn phương pháp tính:</label>
+    <select id="method" aria-label="Chọn phương pháp tính">
+        <option value="ivf">Ngày chuyển phôi</option>
+        <option value="lmp">Ngày kinh cuối</option>
+        <option value="ultrasound">Ngày siêu âm</option>
+    </select>
+
+    <div id="ivf-inputs">
+        <label for="transferDate">Ngày chuyển phôi: <span class="tooltip-wrapper"><span class="tooltip-icon">?</span><span class="tooltip-text">Ngày bác sĩ thực hiện thủ thuật chuyển phôi vào tử cung.</span></span></label>
+        <input type="date" id="transferDate">
+        <label for="embryoType">Loại phôi: <span class="tooltip-wrapper"><span class="tooltip-icon">?</span><span class="tooltip-text">Loại phôi được nuôi cấy trong phòng lab. Phôi ngày 3 là phôi được chuyển vào ngày thứ 3, phôi ngày 5/6 là phôi nang được chuyển vào ngày thứ 5 hoặc 6.</span></span></label>
+        <select id="embryoType">
+            <option value="3">Phôi ngày 3</option>
+            <option value="5">Phôi ngày 5 hoặc ngày 6</option>
+        </select>
+    </div>
+    <div id="lmp-inputs" style="display:none;">
+        <label for="lmpDate">Ngày kinh cuối:</label>
+        <input type="date" id="lmpDate">
+    </div>
+    <div id="ultrasound-inputs" style="display:none;">
+        <label for="ultrasoundDate">Ngày siêu âm:</label>
+        <input type="date" id="ultrasoundDate">
+        <label for="gestationalAge">Tuổi thai (theo siêu âm):</label>
+        <div style="display: flex; align-items: center;">
+            <input type="number" id="gestationalAgeWeeks" placeholder="Tuần" style="width: calc(50% - 10px); margin-right: 20px;">
+            <input type="number" id="gestationalAgeDays" placeholder="Ngày" style="width: calc(50% - 10px);">
+        </div>
+    </div>
+    <button id="calculateBtn">Tính ngày dự sinh</button>
+    <button class="copy-btn" id="copyBtn" style="display:none;">Sao chép kết quả</button>
+    <div id="result" class="result" style="display:none;"></div>
+    <div id="current-week-warning" style="display:none;"></div>
+    
+    <div id="progressbar-container" style="display:none;">
+        <h3>Tiến trình thai kỳ</h3>
+        <p><span id="currentWeekText"></span></p>
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+    </div>
+
+    <h2>Các mốc thử thai</h2>
+    <ul>
+        <li>Phôi ngày 3: thử sau 12 ngày</li>
+        <li>Phôi ngày 5 hoặc ngày 6: thử sau 10 ngày</li>
+        <li><span id="recommendedTestDate"></span></li>
+        <li>Nên thử máu Beta HCG để có kết quả chính xác nhất</li>
+        <li>Lặp lại xét nghiệm sau 48 giờ để đánh giá sự phát triển</li>
+        <li>Liên hệ trực tiếp bác sĩ điều trị để tư vấn kết quả</li>
+    </ul>
+    <h2>Các mốc khám thai quan trọng</h2>
+    <ul id="pregnancyMilestones">
+        <li>Tuần 6: đánh giá vị trí, số lượng túi thai, tim thai (<span id="week6Date"></span>)</li>
+        <li>Tuần 8: đánh giá sự phát triển thai và điều chỉnh thuốc (<span id="week8Date"></span>)</li>
+        <li>Tuần 10: Đánh giá sự phát triển thai, xét nghiệm NIPT (<span id="week10Date"></span>)</li>
+        <li>Tuần 12: siêu âm đo độ mờ da gáy, xét nghiệm sàng lọc quý I (<span id="week12Date"></span>)</li>
+        <li>Tuần 22: siêu âm hình thái thai nhi quý II (<span id="week22Date"></span>)</li>
+        <li>Tuần 32: siêu âm hình thái thai nhi quý III (<span id="week32Date"></span>)</li>
+    </ul>
+    <p style="color:red; font-weight:bold;">
+        ⚠️ Lưu ý quan trọng:
+Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn thắc mắc, vui lòng liên hệ trực tiếp với bác sĩ điều trị. Tuyệt đối không tự ý dừng thuốc hay dùng thuốc khác.
+    </p>
+    <p style="color:#e14; font-weight:bold;">
+         Nếu xuất hiện dấu hiệu bất thường như đau bụng hoặc ra máu, hãy liên hệ ngay BS Duy Thảo: 0867 426 894 để được hỗ trợ kịp thời.
+    </p>
+    <p class="fade-in" style="color:var(--primary-color); font-style:italic; font-size:18px; text-align:center; margin-top:20px;">
+        🌸 Chúc các mẹ một thai kỳ bình an, khỏe mạnh và tràn ngập yêu thương.  
+        Mong rằng từng ngày trôi qua sẽ là từng nấc thang hạnh phúc, để sớm được ôm con yêu vào vòng tay, nghe tiếng khóc chào đời và thấy nụ cười rạng rỡ của bé.  
+        Trên hành trình thiêng liêng này, bác sĩ <strong>Duy Thảo</strong> sẽ luôn đồng hành, lắng nghe và hỗ trợ các mẹ, để niềm vui đón con yêu trở nên trọn vẹn hơn bao giờ hết. 💖
+    </p>
+</div>
+
+<script>
+    // lunar-calendar.js (Hàm tính âm lịch đã được tổ chức)
+    function truncatedInteger(d) { return Math.floor(d); }
+    function jdFromDate(dd, mm, yy) {
+        const a = truncatedInteger((14 - mm) / 12);
+        const y = yy + 4800 - a;
+        const m = mm + 12 * a - 3;
+        let jd = dd + truncatedInteger((153 * m + 2) / 5) + 365 * y + truncatedInteger(y / 4) - truncatedInteger(y / 100) + truncatedInteger(y / 400) - 32045;
+        if (jd < 2299161) {
+            jd = dd + truncatedInteger((153 * m + 2) / 5) + 365 * y + truncatedInteger(y / 4) - 32083;
+        }
+        return jd;
+    }
+    function getNewMoonDay(k, timeZone) {
+        const timeInCenturies = k / 1236.85;
+        const timeInCenturiesSquared = timeInCenturies * timeInCenturies;
+        const timeInCenturiesCubed = timeInCenturiesSquared * timeInCenturies;
+        const degreeToRadian = Math.PI / 180;
+        let jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * timeInCenturiesSquared - 0.000000155 * timeInCenturiesCubed;
+        jd1 = jd1 + 0.00033 * Math.sin((166.56 + 132.87 * timeInCenturies - 0.009173 * timeInCenturiesSquared) * degreeToRadian);
+        const M = 359.2242 + 29.10535608 * k - 0.0000333 * timeInCenturiesSquared - 0.00000347 * timeInCenturiesCubed;
+        const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * timeInCenturiesSquared + 0.00001236 * timeInCenturiesCubed;
+        const F = 21.2964 + 390.67050646 * k - 0.0016528 * timeInCenturiesSquared - 0.00000239 * timeInCenturiesCubed;
+        const C1 = (0.1734 - 0.000393 * timeInCenturies) * Math.sin(M * degreeToRadian)
+            + 0.0021 * Math.sin(2 * degreeToRadian * M)
+            - 0.4068 * Math.sin(Mpr * degreeToRadian)
+            + 0.0161 * Math.sin(2 * degreeToRadian * Mpr)
+            - 0.0004 * Math.sin(3 * degreeToRadian * Mpr)
+            + 0.0104 * Math.sin(2 * degreeToRadian * F)
+            - 0.0051 * Math.sin((M + Mpr) * degreeToRadian)
+            - 0.0074 * Math.sin((M - Mpr) * degreeToRadian)
+            + 0.0004 * Math.sin((2 * F + M) * degreeToRadian)
+            - 0.0004 * Math.sin((2 * F - M) * degreeToRadian)
+            - 0.0006 * Math.sin((2 * F + Mpr) * degreeToRadian)
+            + 0.0010 * Math.sin((2 * F - Mpr) * degreeToRadian)
+            + 0.0005 * Math.sin((2 * Mpr + M) * degreeToRadian);
+        const deltaT = (timeInCenturies < -11) ? 0.001 + 0.000839 * timeInCenturies + 0.0002261 * timeInCenturiesSquared - 0.00000845 * timeInCenturiesCubed - 0.000000081 * timeInCenturies * timeInCenturiesCubed
+            : -0.000278 + 0.000265 * timeInCenturies + 0.000262 * timeInCenturiesSquared;
+        return truncatedInteger(jd1 + C1 - deltaT + 0.5 + timeZone / 24);
+    }
+    function getSunLongitude(jdn, timeZone) {
+        const timeInCenturies = (jdn - 2451545.5 - timeZone / 24) / 36525;
+        const timeInCenturiesSquared = timeInCenturies * timeInCenturies;
+        const degreeToRadian = Math.PI / 180;
+        const M = 357.52910 + 35999.05030 * timeInCenturies - 0.0001559 * timeInCenturiesSquared - 0.00000048 * timeInCenturies * timeInCenturiesSquared;
+        const L0 = 280.46645 + 36000.76983 * timeInCenturies + 0.0003032 * timeInCenturiesSquared;
+        const DL = (1.914600 - 0.004817 * timeInCenturies - 0.000014 * timeInCenturiesSquared) * Math.sin(degreeToRadian * M)
+            + (0.019993 - 0.000101 * timeInCenturies) * Math.sin(degreeToRadian * 2 * M)
+            + 0.000290 * Math.sin(degreeToRadian * 3 * M);
+        let L = L0 + DL;
+        L = L * degreeToRadian;
+        L = L - Math.PI * 2 * (truncatedInteger(L / (Math.PI * 2)));
+        return truncatedInteger(L / Math.PI * 6);
+    }
+    function getLunarMonth11(yy, timeZone) {
+        const off = jdFromDate(31, 12, yy) - 2415021;
+        const k = truncatedInteger(off / 29.530588853);
+        const newMoonDay = getNewMoonDay(k, timeZone);
+        const sunLongitude = getSunLongitude(newMoonDay, timeZone);
+        if (sunLongitude >= 9) {
+            return getNewMoonDay(k - 1, timeZone);
+        }
+        return newMoonDay;
+    }
+    function getLeapMonthOffset(a11, timeZone) {
+        const k = truncatedInteger((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+        let last = 0;
+        let i = 1;
+        let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+        do {
+            last = arc;
+            i++;
+            arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+        } while (arc !== last && i < 14);
+        return i - 1;
+    }
+    function convertSolar2Lunar(day, month, year, timeZone) {
+        const dayNumber = jdFromDate(day, month, year);
+        const k = truncatedInteger((dayNumber - 2415021.076998695) / 29.530588853);
+        let monthStart = getNewMoonDay(k + 1, timeZone);
+        let startOfLunarYear = getLunarMonth11(year, timeZone);
+        let endOfLunarYear = startOfLunarYear;
+        let lunarYear, lunarMonth, lunarDay, lunarLeap = 0;
+        if (startOfLunarYear >= monthStart) {
+            startOfLunarYear = getLunarMonth11(year - 1, timeZone);
+            endOfLunarYear = getLunarMonth11(year, timeZone);
+        } else {
+            endOfLunarYear = getLunarMonth11(year + 1, timeZone);
+        }
+        lunarDay = dayNumber - monthStart + 1;
+        const diff = truncatedInteger((monthStart - startOfLunarYear) / 29);
+        lunarMonth = diff + 11;
+        lunarYear = year;
+        if (endOfLunarYear - startOfLunarYear > 365) {
+            const leapMonthDiff = getLeapMonthOffset(startOfLunarYear, timeZone);
+            if (diff >= leapMonthDiff) {
+                lunarMonth = diff + 10;
+                if (diff === leapMonthDiff) lunarLeap = 1;
+            }
+        }
+        if (lunarMonth > 12) {
+            lunarMonth = lunarMonth - 12;
+        }
+        if (lunarMonth >= 11 && diff < 4) {
+            lunarYear = year - 1;
+        }
+        return [lunarDay, lunarMonth, lunarYear, lunarLeap];
+    }
+
+    // Main application logic
+    document.addEventListener('DOMContentLoaded', () => {
+        const methodSelect = document.getElementById('method');
+        const ivfInputs = document.getElementById('ivf-inputs');
+        const lmpInputs = document.getElementById('lmp-inputs');
+        const ultrasoundInputs = document.getElementById('ultrasound-inputs');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const resultDiv = document.getElementById('result');
+        const msgDiv = document.getElementById('msg');
+        const currentWeekWarningDiv = document.getElementById('current-week-warning');
+        const progressbarContainer = document.getElementById('progressbar-container');
+        const progressBar = document.getElementById('progress-bar');
+        const currentWeekText = document.getElementById('currentWeekText');
+
+        // UI elements for milestones
+        const recommendedTestDateSpan = document.getElementById('recommendedTestDate');
+        const week6DateSpan = document.getElementById('week6Date');
+        const week8DateSpan = document.getElementById('week8Date');
+        const week10DateSpan = document.getElementById('week10Date');
+        const week12DateSpan = document.getElementById('week12Date');
+        const week22DateSpan = document.getElementById('week22Date');
+        const week32DateSpan = document.getElementById('week32Date');
+
+        // Event Listeners
+        methodSelect.addEventListener('change', toggleInputs);
+        calculateBtn.addEventListener('click', calculateDueDate);
+
+        function toggleInputs() {
+            const method = methodSelect.value;
+            ivfInputs.style.display = method === 'ivf' ? 'block' : 'none';
+            lmpInputs.style.display = method === 'lmp' ? 'block' : 'none';
+            ultrasoundInputs.style.display = method === 'ultrasound' ? 'block' : 'none';
+            clearResult();
+            clearMilestones();
+            clearWarnings();
+        }
+
+        function showMsg(message) {
+            msgDiv.innerText = message;
+            msgDiv.style.display = 'block';
+            setTimeout(() => { msgDiv.style.display = 'none'; }, 3500);
+        }
+
+        function clearWarnings() {
+            currentWeekWarningDiv.style.display = 'none';
+        }
+
+        function formatDate(date) {
+            return `<span class="date-highlight">${date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>`;
+        }
+
+        function formatLunar(date) {
+            const dd = date.getDate(), mm = date.getMonth() + 1, yy = date.getFullYear();
+            const [lunarDay, lunarMonth, lunarYear, lunarLeap] = convertSolar2Lunar(dd, mm, yy, 7);
+            return `<span class="date-lunar">${lunarDay}/${lunarMonth}/${lunarYear} ÂL${lunarLeap ? " (nhuận)" : ""}</span>`;
+        }
+
+        function formatRecommend(date) {
+            return `<span class="date-recommend">${date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>`;
+        }
+
+        function formatMilestone(date) {
+            return `<span class="date-milestone">${date.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>`;
+        }
+
+        function clearResult() {
+            resultDiv.style.display = 'none';
+            copyBtn.style.display = 'none';
+            progressbarContainer.style.display = 'none';
+        }
+
+        function clearMilestones() {
+            recommendedTestDateSpan.innerText = "";
+            week6DateSpan.innerText = "";
+            week8DateSpan.innerText = "";
+            week10DateSpan.innerText = "";
+            week12DateSpan.innerText = "";
+            week22DateSpan.innerText = "";
+            week32DateSpan.innerText = "";
+        }
+
+        function getImplantDatesHtml(lmpDateObj) {
+            if (!lmpDateObj) return "";
+            let date3 = new Date(lmpDateObj); date3.setDate(date3.getDate() + 16);
+            let date5 = new Date(lmpDateObj); date5.setDate(date5.getDate() + 18);
+            return `<br><strong>Ngày chuyển phôi dự kiến:</strong><br>
+                    - Phôi ngày 3: ${formatDate(date3)} ${formatLunar(date3)}<br>
+                    - Phôi ngày 5 hoặc ngày 6: ${formatDate(date5)} ${formatLunar(date5)}`;
+        }
+
+        function copyResult() {
+            const el = resultDiv;
+            if (window.navigator && window.navigator.clipboard) {
+                window.navigator.clipboard.writeText(el.innerText)
+                    .then(() => {
+                        copyBtn.classList.add('copied');
+                        copyBtn.innerText = "Đã sao chép";
+                        setTimeout(() => {
+                            copyBtn.innerText = "Sao chép kết quả";
+                            copyBtn.classList.remove('copied');
+                        }, 2000);
+                    });
+            }
+        }
+
+        function updateMilestones(lmpDateObj) {
+            if (!lmpDateObj) return;
+
+            let testDate = new Date(lmpDateObj);
+            testDate.setDate(testDate.getDate() + 27);
+            recommendedTestDateSpan.innerHTML = `<b>Ngày thử thai khuyến cáo (sớm):</b> ${formatRecommend(testDate)}`;
+
+            const milestones = [
+                { id: week6DateSpan, weeks: 6 },
+                { id: week8DateSpan, weeks: 8 },
+                { id: week10DateSpan, weeks: 10 },
+                { id: week12DateSpan, weeks: 12 },
+                { id: week22DateSpan, weeks: 22 },
+                { id: week32DateSpan, weeks: 32 }
+            ];
+
+            milestones.forEach(milestone => {
+                let date = new Date(lmpDateObj);
+                date.setDate(date.getDate() + 7 * milestone.weeks);
+                milestone.id.innerHTML = formatMilestone(date);
+            });
+        }
+        
+        function updateProgressBar(currentWeek) {
+            if (currentWeek < 0) {
+                progressbarContainer.style.display = 'none';
+                return;
+            }
+
+            const totalWeeks = 40;
+            const percentage = (currentWeek / totalWeeks) * 100;
+            progressBar.style.width = `${Math.min(100, percentage)}%`;
+            progressBar.innerText = `${Math.min(100, Math.round(percentage))}%`;
+            currentWeekText.innerHTML = `Thai nhi đã được **Tuần thứ ${currentWeek}**`;
+            if (currentWeek > 40) {
+                currentWeekText.innerHTML = `Thai kỳ đã quá **40 tuần**`;
+            }
+            progressbarContainer.style.display = 'block';
+        }
+
+        function calculateDueDate() {
+            clearResult();
+            clearMilestones();
+            clearWarnings();
+
+            const method = methodSelect.value;
+            let resultHTML = '';
+            let lmpDateObj, transferDateObj, dueDateObj;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            let diffDays = -1; // Initialize with a negative value
+
+            if (method === 'ivf') {
+                const transferDate = document.getElementById('transferDate').value;
+                const embryoType = parseInt(document.getElementById('embryoType').value);
+                if (!transferDate) {
+                    showMsg("Vui lòng nhập ngày chuyển phôi");
+                    return;
+                }
+                transferDateObj = new Date(transferDate + "T12:00");
+                
+                const offset = embryoType === 5 ? 264 : 266;
+                dueDateObj = new Date(transferDateObj.getTime() + offset * 24 * 60 * 60 * 1000);
+                lmpDateObj = new Date(transferDateObj.getTime() - (embryoType === 5 ? 19 : 17) * 24 * 60 * 60 * 1000);
+
+                diffDays = Math.floor((today.getTime() - lmpDateObj.getTime()) / (1000 * 60 * 60 * 24));
+                const currentWeek = Math.floor(diffDays / 7) + 1;
+                
+                resultHTML += `<strong>Ngày chuyển phôi:</strong> ${formatDate(transferDateObj)} ${formatLunar(transferDateObj)}<br>`;
+                resultHTML += `<strong>Ngày cuối kỳ kinh gần nhất:</strong> ${formatDate(lmpDateObj)} ${formatLunar(lmpDateObj)}<br>`;
+                resultHTML += `<strong>Ngày dự sinh:</strong> <span style="color:#d85a0a;font-weight:bold">${formatDate(dueDateObj)} ${formatLunar(dueDateObj)}</span><br>`;
+
+                if (diffDays >= 0) {
+                    resultHTML += `<strong>Tuần thai hiện tại:</strong> Tuần thứ ${currentWeek}<br>`;
+                } else {
+                    currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Ngày bạn nhập là ngày trong tương lai.</p>`;
+                    currentWeekWarningDiv.style.display = 'block';
+                }
+
+                if (diffDays >= 294) { // 42 weeks = 294 days
+                    currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Thai kỳ đã quá 42 tuần, cần đến gặp bác sĩ ngay để được thăm khám!</p>`;
+                    currentWeekWarningDiv.style.display = 'block';
+                }
+
+                updateProgressBar(currentWeek);
+                updateMilestones(lmpDateObj);
+
+            } else if (method === 'ultrasound') {
+                const ultrasoundDate = document.getElementById('ultrasoundDate').value;
+                const gestationalAgeWeeks = parseInt(document.getElementById('gestationalAgeWeeks').value) || 0;
+                const gestationalAgeDays = parseInt(document.getElementById('gestationalAgeDays').value) || 0;
+                if (!ultrasoundDate || (gestationalAgeWeeks === 0 && gestationalAgeDays === 0)) {
+                    showMsg("Vui lòng nhập đủ thông tin siêu âm");
+                    return;
+                }
+
+                const ultrasoundDateObj = new Date(ultrasoundDate + "T12:00");
+                const totalGestationalDays = (gestationalAgeWeeks * 7) + gestationalAgeDays;
+                
+                // Calculate LMP based on ultrasound
+                lmpDateObj = new Date(ultrasoundDateObj.getTime() - totalGestationalDays * 24 * 60 * 60 * 1000);
+                
+                // Calculate due date
+                dueDateObj = new Date(lmpDateObj.getTime() + 280 * 24 * 60 * 60 * 1000);
+
+                diffDays = Math.floor((today.getTime() - lmpDateObj.getTime()) / (1000 * 60 * 60 * 24));
+                const currentWeek = Math.floor(diffDays / 7) + 1;
+
+                resultHTML += `<strong>Ngày siêu âm:</strong> ${formatDate(ultrasoundDateObj)}<br>`;
+                resultHTML += `<strong>Tuổi thai theo SA:</strong> ${gestationalAgeWeeks} tuần ${gestationalAgeDays} ngày<br>`;
+                resultHTML += `<strong>Ngày dự sinh:</strong> <span style="color:#d85a0a;font-weight:bold">${formatDate(dueDateObj)} ${formatLunar(dueDateObj)}</span><br>`;
+
+                if (diffDays >= 0) {
+                    resultHTML += `<strong>Tuần thai hiện tại:</strong> Tuần thứ ${currentWeek}<br>`;
+                } else {
+                    currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Ngày bạn nhập là ngày trong tương lai.</p>`;
+                    currentWeekWarningDiv.style.display = 'block';
+                }
+
+                if (diffDays >= 294) { // 42 weeks = 294 days
+                    currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Thai kỳ đã quá 42 tuần, cần đến gặp bác sĩ ngay để được thăm khám!</p>`;
+                    currentWeekWarningDiv.style.display = 'block';
+                }
+
+                updateProgressBar(currentWeek);
+                updateMilestones(lmpDateObj);
+
+            } else { // lmp
+                const lmpDate = document.getElementById('lmpDate').value;
+                if (!lmpDate) {
+                    showMsg("Vui lòng nhập ngày kinh cuối");
+                    return;
+                }
+                lmpDateObj = new Date(lmpDate + "T12:00");
+                
+                dueDateObj = new Date(lmpDateObj.getTime() + 280 * 24 * 60 * 60 * 1000);
+
+                diffDays = Math.floor((today.getTime() - lmpDateObj.getTime()) / (1000 * 60 * 60 * 24));
+                const currentWeek = Math.floor(diffDays / 7) + 1;
+
+                resultHTML += `<strong>Ngày cuối kỳ kinh:</strong> ${formatDate(lmpDateObj)} ${formatLunar(lmpDateObj)}<br>`;
+                resultHTML += `<strong>Ngày dự sinh:</strong> <span style="color:#d85a0a;font-weight:bold">${formatDate(dueDateObj)} ${formatLunar(dueDateObj)}</span><br>`;
+                resultHTML += getImplantDatesHtml(lmpDateObj);
+
+                if (diffDays >= 0) {
+                    resultHTML += `<strong>Tuần thai hiện tại:</strong> Tuần thứ ${currentWeek}<br>`;
+                } else {
+                    currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Ngày bạn nhập là ngày trong tương lai.</p>`;
+                    currentWeekWarningDiv.style.display = 'block';
+                }
+                
+                if (diffDays >= 294) { // 42 weeks = 294 days
+                    currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Thai kỳ đã quá 42 tuần, cần đến gặp bác sĩ ngay để được thăm khám!</p>`;
+                    currentWeekWarningDiv.style.display = 'block';
+                }
+
+                updateProgressBar(currentWeek);
+                updateMilestones(lmpDateObj);
+            }
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = resultHTML;
+            copyBtn.style.display = 'inline-block';
+        }
+    });
+</script>
+</body>
+</html>
