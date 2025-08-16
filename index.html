@@ -314,7 +314,7 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
 </div>
 
 <script>
-    // lunar-calendar.js (Hàm tính âm lịch đã được tổ chức)
+    // lunar-calendar.js
     function truncatedInteger(d) { return Math.floor(d); }
     function jdFromDate(dd, mm, yy) {
         const a = truncatedInteger((14 - mm) / 12);
@@ -327,61 +327,56 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
         return jd;
     }
     function getNewMoonDay(k, timeZone) {
-        const timeInCenturies = k / 1236.85;
-        const timeInCenturiesSquared = timeInCenturies * timeInCenturies;
-        const timeInCenturiesCubed = timeInCenturiesSquared * timeInCenturies;
-        const degreeToRadian = Math.PI / 180;
-        let jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * timeInCenturiesSquared - 0.000000155 * timeInCenturiesCubed;
-        jd1 = jd1 + 0.00033 * Math.sin((166.56 + 132.87 * timeInCenturies - 0.009173 * timeInCenturiesSquared) * degreeToRadian);
-        const M = 359.2242 + 29.10535608 * k - 0.0000333 * timeInCenturiesSquared - 0.00000347 * timeInCenturiesCubed;
-        const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * timeInCenturiesSquared + 0.00001236 * timeInCenturiesCubed;
-        const F = 21.2964 + 390.67050646 * k - 0.0016528 * timeInCenturiesSquared - 0.00000239 * timeInCenturiesCubed;
-        const C1 = (0.1734 - 0.000393 * timeInCenturies) * Math.sin(M * degreeToRadian)
-            + 0.0021 * Math.sin(2 * degreeToRadian * M)
-            - 0.4068 * Math.sin(Mpr * degreeToRadian)
-            + 0.0161 * Math.sin(2 * degreeToRadian * Mpr)
-            - 0.0004 * Math.sin(3 * degreeToRadian * Mpr)
-            + 0.0104 * Math.sin(2 * degreeToRadian * F)
-            - 0.0051 * Math.sin((M + Mpr) * degreeToRadian)
-            - 0.0074 * Math.sin((M - Mpr) * degreeToRadian)
-            + 0.0004 * Math.sin((2 * F + M) * degreeToRadian)
-            - 0.0004 * Math.sin((2 * F - M) * degreeToRadian)
-            - 0.0006 * Math.sin((2 * F + Mpr) * degreeToRadian)
-            + 0.0010 * Math.sin((2 * F - Mpr) * degreeToRadian)
-            + 0.0005 * Math.sin((2 * Mpr + M) * degreeToRadian);
-        const deltaT = (timeInCenturies < -11) ? 0.001 + 0.000839 * timeInCenturies + 0.0002261 * timeInCenturiesSquared - 0.00000845 * timeInCenturiesCubed - 0.000000081 * timeInCenturies * timeInCenturiesCubed
-            : -0.000278 + 0.000265 * timeInCenturies + 0.000262 * timeInCenturiesSquared;
+        const T = k / 1236.85, T2 = T * T, T3 = T2 * T;
+        const dr = Math.PI / 180;
+        let jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+        jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+        const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+        const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+        const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+        const C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr)
+            + 0.0021 * Math.sin(2 * dr * M)
+            - 0.4068 * Math.sin(Mpr * dr)
+            + 0.0161 * Math.sin(2 * dr * Mpr)
+            - 0.0004 * Math.sin(3 * dr * Mpr)
+            + 0.0104 * Math.sin(2 * dr * F)
+            - 0.0051 * Math.sin((M + Mpr) * dr)
+            - 0.0074 * Math.sin((M - Mpr) * dr)
+            + 0.0004 * Math.sin((2 * F + M) * dr)
+            - 0.0004 * Math.sin((2 * F - M) * dr)
+            - 0.0006 * Math.sin((2 * F + Mpr) * dr)
+            + 0.0010 * Math.sin((2 * F - Mpr) * dr)
+            + 0.0005 * Math.sin((2 * Mpr + M) * dr);
+        const deltaT = (T < -11)
+            ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+            : -0.000278 + 0.000265 * T + 0.000262 * T2;
         return truncatedInteger(jd1 + C1 - deltaT + 0.5 + timeZone / 24);
     }
     function getSunLongitude(jdn, timeZone) {
-        const timeInCenturies = (jdn - 2451545.5 - timeZone / 24) / 36525;
-        const timeInCenturiesSquared = timeInCenturies * timeInCenturies;
-        const degreeToRadian = Math.PI / 180;
-        const M = 357.52910 + 35999.05030 * timeInCenturies - 0.0001559 * timeInCenturiesSquared - 0.00000048 * timeInCenturies * timeInCenturiesSquared;
-        const L0 = 280.46645 + 36000.76983 * timeInCenturies + 0.0003032 * timeInCenturiesSquared;
-        const DL = (1.914600 - 0.004817 * timeInCenturies - 0.000014 * timeInCenturiesSquared) * Math.sin(degreeToRadian * M)
-            + (0.019993 - 0.000101 * timeInCenturies) * Math.sin(degreeToRadian * 2 * M)
-            + 0.000290 * Math.sin(degreeToRadian * 3 * M);
+        const T = (jdn - 2451545.5 - timeZone / 24) / 36525;
+        const T2 = T * T;
+        const dr = Math.PI / 180;
+        const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+        const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+        const DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M)
+                 + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M)
+                 + 0.000290 * Math.sin(dr * 3 * M);
         let L = L0 + DL;
-        L = L * degreeToRadian;
+        L = L * dr;
         L = L - Math.PI * 2 * (truncatedInteger(L / (Math.PI * 2)));
         return truncatedInteger(L / Math.PI * 6);
     }
     function getLunarMonth11(yy, timeZone) {
         const off = jdFromDate(31, 12, yy) - 2415021;
         const k = truncatedInteger(off / 29.530588853);
-        const newMoonDay = getNewMoonDay(k, timeZone);
-        const sunLongitude = getSunLongitude(newMoonDay, timeZone);
-        if (sunLongitude >= 9) {
-            return getNewMoonDay(k - 1, timeZone);
-        }
-        return newMoonDay;
+        const nm = getNewMoonDay(k, timeZone);
+        const sunLong = getSunLongitude(nm, timeZone);
+        if (sunLong >= 9) return getNewMoonDay(k - 1, timeZone);
+        return nm;
     }
     function getLeapMonthOffset(a11, timeZone) {
         const k = truncatedInteger((a11 - 2415021.076998695) / 29.530588853 + 0.5);
-        let last = 0;
-        let i = 1;
-        let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+        let i = 1, last, arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
         do {
             last = arc;
             i++;
@@ -389,36 +384,48 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
         } while (arc !== last && i < 14);
         return i - 1;
     }
-    function convertSolar2Lunar(day, month, year, timeZone) {
-        const dayNumber = jdFromDate(day, month, year);
-        const k = truncatedInteger((dayNumber - 2415021.076998695) / 29.530588853);
+
+    // === FIXED: chuyển dương -> âm ===
+    function convertSolar2Lunar(dd, mm, yy, timeZone) {
+        const dayNumber = jdFromDate(dd, mm, yy);
+        let k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+
+        // Sóc mở đầu tháng âm chứa ngày dương cần đổi
         let monthStart = getNewMoonDay(k + 1, timeZone);
-        let startOfLunarYear = getLunarMonth11(year, timeZone);
-        let endOfLunarYear = startOfLunarYear;
-        let lunarYear, lunarMonth, lunarDay, lunarLeap = 0;
-        if (startOfLunarYear >= monthStart) {
-            startOfLunarYear = getLunarMonth11(year - 1, timeZone);
-            endOfLunarYear = getLunarMonth11(year, timeZone);
-        } else {
-            endOfLunarYear = getLunarMonth11(year + 1, timeZone);
+        if (monthStart > dayNumber) {
+            monthStart = getNewMoonDay(k, timeZone);
         }
-        lunarDay = dayNumber - monthStart + 1;
-        const diff = truncatedInteger((monthStart - startOfLunarYear) / 29);
-        lunarMonth = diff + 11;
-        lunarYear = year;
-        if (endOfLunarYear - startOfLunarYear > 365) {
-            const leapMonthDiff = getLeapMonthOffset(startOfLunarYear, timeZone);
+
+        // Tháng 11 âm bao quanh năm dương yy
+        let a11 = getLunarMonth11(yy, timeZone);
+        let b11 = a11;
+        let lunarYear;
+
+        if (a11 >= monthStart) {
+            lunarYear = yy;
+            a11 = getLunarMonth11(yy - 1, timeZone);
+        } else {
+            lunarYear = yy + 1;
+            b11 = getLunarMonth11(yy + 1, timeZone);
+        }
+
+        let lunarDay = dayNumber - monthStart + 1;
+        const diff = Math.floor((monthStart - a11) / 29);
+        let lunarMonth = diff + 11;
+        let lunarLeap = 0;
+
+        // Xử lý năm có tháng nhuận
+        if (b11 - a11 > 365) {
+            const leapMonthDiff = getLeapMonthOffset(a11, timeZone);
             if (diff >= leapMonthDiff) {
                 lunarMonth = diff + 10;
                 if (diff === leapMonthDiff) lunarLeap = 1;
             }
         }
-        if (lunarMonth > 12) {
-            lunarMonth = lunarMonth - 12;
-        }
-        if (lunarMonth >= 11 && diff < 4) {
-            lunarYear = year - 1;
-        }
+
+        if (lunarMonth > 12) lunarMonth -= 12;
+        if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+
         return [lunarDay, lunarMonth, lunarYear, lunarLeap];
     }
 
@@ -449,6 +456,8 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
         // Event Listeners
         methodSelect.addEventListener('change', toggleInputs);
         calculateBtn.addEventListener('click', calculateDueDate);
+        // bật chức năng copy
+        copyBtn.addEventListener('click', copyResult);
 
         function toggleInputs() {
             const method = methodSelect.value;
@@ -561,9 +570,10 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
             const percentage = (currentWeek / totalWeeks) * 100;
             progressBar.style.width = `${Math.min(100, percentage)}%`;
             progressBar.innerText = `${Math.min(100, Math.round(percentage))}%`;
-            currentWeekText.innerHTML = `Thai nhi đã được **Tuần thứ ${currentWeek}**`;
+            // dùng HTML <b> thay vì ** để bôi đậm
+            currentWeekText.innerHTML = `Thai nhi đã được <b>Tuần thứ ${currentWeek}</b>`;
             if (currentWeek > 40) {
-                currentWeekText.innerHTML = `Thai kỳ đã quá **40 tuần**`;
+                currentWeekText.innerHTML = `Thai kỳ đã quá <b>40 tuần</b>`;
             }
             progressbarContainer.style.display = 'block';
         }
@@ -579,7 +589,7 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
             const today = new Date();
             today.setHours(0, 0, 0, 0);
             
-            let diffDays = -1; // Initialize with a negative value
+            let diffDays = -1;
 
             if (method === 'ivf') {
                 const transferDate = document.getElementById('transferDate').value;
@@ -608,7 +618,7 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
                     currentWeekWarningDiv.style.display = 'block';
                 }
 
-                if (diffDays >= 294) { // 42 weeks = 294 days
+                if (diffDays >= 294) {
                     currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Thai kỳ đã quá 42 tuần, cần đến gặp bác sĩ ngay để được thăm khám!</p>`;
                     currentWeekWarningDiv.style.display = 'block';
                 }
@@ -628,10 +638,7 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
                 const ultrasoundDateObj = new Date(ultrasoundDate + "T12:00");
                 const totalGestationalDays = (gestationalAgeWeeks * 7) + gestationalAgeDays;
                 
-                // Calculate LMP based on ultrasound
                 lmpDateObj = new Date(ultrasoundDateObj.getTime() - totalGestationalDays * 24 * 60 * 60 * 1000);
-                
-                // Calculate due date
                 dueDateObj = new Date(lmpDateObj.getTime() + 280 * 24 * 60 * 60 * 1000);
 
                 diffDays = Math.floor((today.getTime() - lmpDateObj.getTime()) / (1000 * 60 * 60 * 24));
@@ -648,7 +655,7 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
                     currentWeekWarningDiv.style.display = 'block';
                 }
 
-                if (diffDays >= 294) { // 42 weeks = 294 days
+                if (diffDays >= 294) {
                     currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Thai kỳ đã quá 42 tuần, cần đến gặp bác sĩ ngay để được thăm khám!</p>`;
                     currentWeekWarningDiv.style.display = 'block';
                 }
@@ -680,7 +687,7 @@ Hãy luôn dùng thuốc theo đúng hướng dẫn của bác sĩ. Nếu còn t
                     currentWeekWarningDiv.style.display = 'block';
                 }
                 
-                if (diffDays >= 294) { // 42 weeks = 294 days
+                if (diffDays >= 294) {
                     currentWeekWarningDiv.innerHTML = `<p class="warning">⚠️ Thai kỳ đã quá 42 tuần, cần đến gặp bác sĩ ngay để được thăm khám!</p>`;
                     currentWeekWarningDiv.style.display = 'block';
                 }
